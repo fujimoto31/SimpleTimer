@@ -36,7 +36,7 @@ struct ContentView: View {
                     // Start / Pause 統合ボタン：停止中は Play、起動中は Pause アイコン
                     Button { timer.toggle() } label: {
                         Image(systemName: timer.isRunning ? "pause.fill" : "play.fill")
-                            .frame(width: unitWidth * 4, height: 50)
+                            .frame(width: unitWidth * 4, height: 100)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(timer.isRunning ? .orange : .green)
@@ -47,7 +47,7 @@ struct ContentView: View {
                         Text("Reset")
                             .lineLimit(1)
                             .minimumScaleFactor(0.7) // "Reset"の文字が狭い幅でも折り返さないように縮小許容
-                            .frame(width: unitWidth * 1, height: 50)
+                            .frame(width: unitWidth * 1, height: 100)
                     }
                     .buttonStyle(.bordered)
                 }
@@ -70,7 +70,7 @@ struct ContentView: View {
                     }
                 } label: {
                     Text("Set")
-                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .frame(maxWidth: .infinity, minHeight: 100)
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.roundedRectangle(radius: 14))
