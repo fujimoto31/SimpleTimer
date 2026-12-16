@@ -4,8 +4,8 @@ import UIKit
 /// カウントダウンの状態と Auto-Lock 制御を管理する。
 @MainActor
 final class CountdownTimer: ObservableObject {
-    let initialSeconds: Int
-
+    /// Reset で戻る時間。Dial Picker の Set で上書きされる。
+    @Published private(set) var durationSeconds: Int
     @Published private(set) var remainingSeconds: Int
     @Published private(set) var isRunning = false
     @Published private(set) var isFinished = false
@@ -16,12 +16,34 @@ final class CountdownTimer: ObservableObject {
     private let alarm = AlarmPlayer()
 
     init(initialSeconds: Int) {
-        self.initialSeconds = initialSeconds
+        self.durationSeconds = initialSeconds
         self.remainingSeconds = initialSeconds
     }
 
+    /// 1時間未満は「MM:SS」、1時間以上は「H:MM:SS」。
     var formattedTime: String {
-        String(format: "%02d:%02d", remainingSeconds / 60, remainingSeconds % 60)
+        let h = remainingSeconds / 3600
+        let m = remainingSeconds % 3600 / 60
+        let s = remainingSeconds % 60
+        return h > 0
+            ? String(format: "%d:%02d:%02d", h, m, s)
+            : String(format: "%02d:%02d", m, s)
+    }
+
+    /// Play / Pause の統合ボタン用。
+    func toggle() {
+        isRunning ? pause() : start()
+    }
+
+    /// 新しい時間で上書きし、すぐにカウントを開始する（実行中のタイマーは終了する）。
+    func setAndStart(seconds: Int) {
+        guard seconds > 0 else { return }
+        stopTicking()
+        alarm.stop()
+        isFinished = false
+        durationSeconds = seconds
+        remainingSeconds = seconds
+        start()
     }
 
     func start() {
@@ -50,7 +72,7 @@ final class CountdownTimer: ObservableObject {
         stopTicking()
         alarm.stop()
         isFinished = false
-        remainingSeconds = initialSeconds
+        remainingSeconds = durationSeconds
         setAutoLockDisabled(false)
     }
 
