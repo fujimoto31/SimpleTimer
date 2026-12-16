@@ -15,22 +15,33 @@ struct ContentView: View {
                 .foregroundStyle(timer.isFinished ? .red : .primary)
                 .accessibilityLabel("残り時間 \(timer.formattedTime)")
 
-            HStack(spacing: 16) {
-                Button("Start") { timer.start() }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.green)
-                    .disabled(timer.isRunning || timer.remainingSeconds == 0)
+            HStack(spacing: 12) {
+                Button { timer.start() } label: {
+                    Text("Start")
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
+                .disabled(timer.isRunning || timer.remainingSeconds == 0)
 
-                Button("Pause") { timer.pause() }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.orange)
-                    .disabled(!timer.isRunning)
+                Button { timer.pause() } label: {
+                    Text("Pause")
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.orange)
+                .disabled(!timer.isRunning)
 
-                Button("Reset") { timer.reset() }
-                    .buttonStyle(.bordered)
+                Button { timer.reset() } label: {
+                    Text("Reset")
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                }
+                .buttonStyle(.bordered)
             }
-            .controlSize(.large)
-            .font(.title3.weight(.semibold))
+            .buttonBorderShape(.roundedRectangle(radius: 14))
+            .font(.title2.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
 
             Spacer()
         }
