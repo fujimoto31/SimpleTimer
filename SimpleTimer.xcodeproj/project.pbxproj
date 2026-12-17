@@ -11,6 +11,7 @@
 		00000000000000000000000A /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000002 /* ContentView.swift */; };
 		00000000000000000000000B /* CountdownTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000003 /* CountdownTimer.swift */; };
 		00000000000000000000000C /* AlarmPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000004 /* AlarmPlayer.swift */; };
+		5323817130D35F93009FD8F6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5323817030D35F93009FD8F6 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -19,6 +20,7 @@
 		000000000000000000000003 /* CountdownTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownTimer.swift; sourceTree = "<group>"; };
 		000000000000000000000004 /* AlarmPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmPlayer.swift; sourceTree = "<group>"; };
 		000000000000000000000005 /* SimpleTimer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = SimpleTimer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5323817030D35F93009FD8F6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -47,6 +49,7 @@
 				000000000000000000000002 /* ContentView.swift */,
 				000000000000000000000003 /* CountdownTimer.swift */,
 				000000000000000000000004 /* AlarmPlayer.swift */,
+				5323817030D35F93009FD8F6 /* Assets.xcassets */,
 			);
 			path = SimpleTimer;
 			sourceTree = "<group>";
@@ -109,6 +112,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5323817130D35F93009FD8F6 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -132,6 +136,7 @@
 		000000000000000000000010 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 8C8P7MBR9J;
@@ -152,6 +157,7 @@
 		000000000000000000000011 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 8C8P7MBR9J;
