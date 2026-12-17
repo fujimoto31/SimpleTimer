@@ -101,8 +101,8 @@ final class CountdownTimer: ObservableObject {
         isFinished = true
         // カウント終了後は Auto-Lock を iPhone の設定時間に戻す。
         setAutoLockDisabled(false)
-        // 5秒間アラームを鳴らす（停止ボタンで途中停止可能）。
-        alarm.play(duration: 5) {}
+        // 終了音を5回鳴らす（停止ボタン・Reset で途中停止可能）。
+        alarm.play(repeatCount: 5)
     }
 
     private func stopTicking() {
