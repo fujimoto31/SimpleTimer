@@ -1,16 +1,31 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var timer = CountdownTimer(initialSeconds: 30 * 60)
+    /// UserDefaults に保存するデフォルト時間（秒）のキーと、未保存時の初期値（30分）。
+    static let defaultDurationKey = "defaultDurationSeconds"
+    static let fallbackDurationSeconds = 30 * 60
+
+    @StateObject private var timer: CountdownTimer
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    // Dial Picker で選択中の時間（初期値はタイマーと同じ 30分）
-    @State private var pickedHours = 0
-    @State private var pickedMinutes = 30
-    @State private var pickedSeconds = 0
+    // Dial Picker で選択中の時間（初期値は保存済みのデフォルト時間）
+    @State private var pickedHours: Int
+    @State private var pickedMinutes: Int
+    @State private var pickedSeconds: Int
+    /// 「Set as default」のチェック状態。アプリを閉じても保持する。
+    @AppStorage("setsAsDefault") private var setsAsDefault = false
     @State private var showsOverwriteConfirm = false
     /// タイマー停止中に Dial Picker が編集されたか。Play でその時間から開始するために使う。
     @State private var isPickerEdited = false
+
+    init() {
+        let saved = UserDefaults.standard.integer(forKey: Self.defaultDurationKey)
+        let seconds = saved > 0 ? saved : Self.fallbackDurationSeconds
+        _timer = StateObject(wrappedValue: CountdownTimer(initialSeconds: seconds))
+        _pickedHours = State(initialValue: seconds / 3600)
+        _pickedMinutes = State(initialValue: seconds % 3600 / 60)
+        _pickedSeconds = State(initialValue: seconds % 60)
+    }
 
     private var pickedTotalSeconds: Int {
         pickedHours * 3600 + pickedMinutes * 60 + pickedSeconds
@@ -30,7 +45,7 @@ struct ContentView: View {
                 .ignoresSafeArea()
 
             GeometryReader { geometry in
-                VStack(spacing: 32) {
+                VStack(spacing: 20) {
                     Spacer(minLength: 0)
 
                     timeDisplay
@@ -44,8 +59,8 @@ struct ContentView: View {
                 }
                 .padding(.horizontal)
                 .padding(.top)
-                // Dial Picker / Set の塊は下寄せ。下マージンは画面全体の約5%。
-                .padding(.bottom, isLandscape ? 16 : geometry.size.height * 0.05)
+                // Dial Picker / Set の塊は下寄せ。下マージンは画面全体の約2.5%。
+                .padding(.bottom, isLandscape ? 16 : geometry.size.height * 0.005)
                 .frame(width: geometry.size.width, height: geometry.size.height)
             }
         }
@@ -57,6 +72,7 @@ struct ContentView: View {
         }
         .alert("End Current Timer?", isPresented: $showsOverwriteConfirm) {
             Button("Yes", role: .destructive) {
+                saveDefaultIfNeeded()
                 timer.setAndStart(seconds: pickedTotalSeconds)
             }
             Button("No", role: .cancel) {}
@@ -123,24 +139,53 @@ struct ContentView: View {
     }
 
     private var pickerGroup: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 12) {
             DialPicker(hours: $pickedHours, minutes: $pickedMinutes, seconds: $pickedSeconds)
 
             Button {
                 if timer.isRunning {
                     showsOverwriteConfirm = true
+                } else if timer.isFinished {
+                    // 終了音の鳴動中（終了後）は、音を止めて時間をセットするだけ。開始は Play で行う。
+                    saveDefaultIfNeeded()
+                    timer.set(seconds: pickedTotalSeconds)
+                    isPickerEdited = false
                 } else {
+                    saveDefaultIfNeeded()
                     timer.setAndStart(seconds: pickedTotalSeconds)
                 }
             } label: {
                 Text("Set")
+                    .offset(y: -14) // 下部に重ねる「Set as default」と重ならないよう少し上へ
                     .frame(maxWidth: .infinity, minHeight: 100)
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.roundedRectangle(radius: 14))
             .font(.title2.weight(.semibold))
             .disabled(pickedTotalSeconds == 0)
+            .overlay(alignment: .bottom) {
+                // Set ボタンの上に重ねて表示。タップはチェックの切り替えのみで、Set は実行しない。
+                DefaultCheckbox(isOn: $setsAsDefault)
+                    .padding(.bottom, 14)
+            }
+
+            // ブランド表記。Set as default（.title3）の一段階下のサイズ。
+            Text("J-App Studio")
+                .font(.headline)
+                .foregroundStyle(Color.black.opacity(0.45))
+                .padding(.top, 28)
+                .accessibilityAddTraits(.isStaticText)
         }
+        .onChange(of: setsAsDefault) { _, checked in
+            // チェックを入れた時点の Dial Picker の時間をデフォルトとして保存する
+            if checked { saveDefaultIfNeeded() }
+        }
+    }
+
+    /// チェックが入っていれば、Dial Picker の時間を次回起動時のデフォルトとして保存する。
+    private func saveDefaultIfNeeded() {
+        guard setsAsDefault, pickedTotalSeconds > 0 else { return }
+        UserDefaults.standard.set(pickedTotalSeconds, forKey: Self.defaultDurationKey)
     }
 
     private func playPause() {
@@ -209,6 +254,23 @@ private struct ProgressBackdrop: View {
                 endPoint: CGPoint(x: size.width * 0.3, y: size.height)
             ))
         }
+    }
+}
+
+/// チェックマーク付きの「Set as default」トグル。
+private struct DefaultCheckbox: View {
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Button { isOn.toggle() } label: {
+            Label("Set as default", systemImage: isOn ? "checkmark.square.fill" : "square")
+                .font(.headline.weight(.medium))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // Set ボタン（青）の上に載るため白系で表示する
+        .foregroundStyle(Color.white.opacity(isOn ? 1 : 0.8))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 

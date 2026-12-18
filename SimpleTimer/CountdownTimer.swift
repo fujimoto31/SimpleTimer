@@ -44,13 +44,19 @@ final class CountdownTimer: ObservableObject {
 
     /// 新しい時間で上書きし、すぐにカウントを開始する（実行中のタイマーは終了する）。
     func setAndStart(seconds: Int) {
+        set(seconds: seconds)
+        start()
+    }
+
+    /// 新しい時間で上書きするが、カウントは開始しない（終了音は止める）。
+    func set(seconds: Int) {
         guard seconds > 0 else { return }
         stopTicking()
         alarm.stop()
         isFinished = false
         durationSeconds = seconds
         remainingSeconds = seconds
-        start()
+        setAutoLockDisabled(false)
     }
 
     func start() {
