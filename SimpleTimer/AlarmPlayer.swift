@@ -1,75 +1,46 @@
 import AVFoundation
 
-/// 音声ファイルを使わず、AVAudioEngine でビープ音を合成して一定時間鳴らす。
+/// バンドルした終了音（Sounds/mixkit-christmas-reveal-tones-2988.wav）を指定回数だけ鳴らす。
 /// `.playback` カテゴリを使うため、消音スイッチがオンでも鳴る。
 @MainActor
 final class AlarmPlayer {
-    private var engine: AVAudioEngine?
+    private static let soundURL = Bundle.main.url(
+        forResource: "mixkit-christmas-reveal-tones-2988", withExtension: "wav"
+    )
+
+    private var player: AVAudioPlayer?
     private var stopWorkItem: DispatchWorkItem?
 
-    func play(duration: TimeInterval, completion: @escaping @MainActor () -> Void) {
+    /// 終了音を `repeatCount` 回再生する。鳴り終わる前でも `stop()` で即座に止まる。
+    func play(repeatCount: Int) {
         stop()
+        guard repeatCount > 0, let url = Self.soundURL,
+              let player = try? AVAudioPlayer(contentsOf: url) else { return }
 
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .default)
         try? session.setActive(true)
 
-        let engine = AVAudioEngine()
-        let format = engine.outputNode.inputFormat(forBus: 0)
-        let sampleRate = format.sampleRate > 0 ? format.sampleRate : 44_100
-        let monoFormat = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
-        let source = Self.makeBeepSource(format: monoFormat)
+        player.numberOfLoops = repeatCount - 1 // 初回 + ループ回数 = 合計 repeatCount 回
+        guard player.play() else { return }
+        self.player = player
 
-        engine.attach(source)
-        engine.connect(source, to: engine.mainMixerNode, format: monoFormat)
-
-        do {
-            try engine.start()
-        } catch {
-            completion()
-            return
-        }
-        self.engine = engine
-
+        // 再生し終えたらオーディオセッションを解放し、他アプリの音声を戻す。
         let work = DispatchWorkItem { [weak self] in
-            MainActor.assumeIsolated {
-                self?.stop()
-                completion()
-            }
+            MainActor.assumeIsolated { self?.stop() }
         }
         stopWorkItem = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: work)
-    }
-
-    /// 880Hz のビープを 0.25 秒鳴らして 0.25 秒休む、を繰り返す音源。
-    /// レンダーブロックはオーディオスレッドで呼ばれるため、MainActor から切り離して生成する。
-    nonisolated private static func makeBeepSource(format: AVAudioFormat) -> AVAudioSourceNode {
-        let sampleRate = format.sampleRate
-        let frequency = 880.0
-        let beepPeriod = 0.5
-        let beepOn = 0.25
-        var frame: Int64 = 0
-
-        return AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList in
-            let buffers = UnsafeMutableAudioBufferListPointer(audioBufferList)
-            for i in 0..<Int(frameCount) {
-                let t = Double(frame) / sampleRate
-                let isOn = t.truncatingRemainder(dividingBy: beepPeriod) < beepOn
-                let sample = isOn ? Float(sin(2 * .pi * frequency * t) * 0.6) : 0
-                for buffer in buffers {
-                    buffer.mData?.assumingMemoryBound(to: Float.self)[i] = sample
-                }
-                frame += 1
-            }
-            return noErr
-        }
+        DispatchQueue.main.asyncAfter(
+            deadline: .now() + player.duration * Double(repeatCount) + 0.2, execute: work
+        )
     }
 
     func stop() {
         stopWorkItem?.cancel()
         stopWorkItem = nil
-        engine?.stop()
-        engine = nil
+        guard let player else { return }
+        player.stop()
+        self.player = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 }

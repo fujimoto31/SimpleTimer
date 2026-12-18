@@ -12,6 +12,7 @@
 		00000000000000000000000B /* CountdownTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000003 /* CountdownTimer.swift */; };
 		00000000000000000000000C /* AlarmPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000004 /* AlarmPlayer.swift */; };
 		5323817130D35F93009FD8F6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5323817030D35F93009FD8F6 /* Assets.xcassets */; };
+		00000000000000000000001A /* mixkit-christmas-reveal-tones-2988.wav in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000019 /* mixkit-christmas-reveal-tones-2988.wav */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +22,7 @@
 		000000000000000000000004 /* AlarmPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmPlayer.swift; sourceTree = "<group>"; };
 		000000000000000000000005 /* SimpleTimer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = SimpleTimer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5323817030D35F93009FD8F6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		000000000000000000000019 /* mixkit-christmas-reveal-tones-2988.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = mixkit-christmas-reveal-tones-2988.wav; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,6 +52,7 @@
 				000000000000000000000003 /* CountdownTimer.swift */,
 				000000000000000000000004 /* AlarmPlayer.swift */,
 				5323817030D35F93009FD8F6 /* Assets.xcassets */,
+				000000000000000000000018 /* Sounds */,
 			);
 			path = SimpleTimer;
 			sourceTree = "<group>";
@@ -60,6 +63,14 @@
 				000000000000000000000007 /* SimpleTimer */,
 				000000000000000000000006 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000018 /* Sounds */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000019 /* mixkit-christmas-reveal-tones-2988.wav */,
+			);
+			path = Sounds;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -113,6 +124,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5323817130D35F93009FD8F6 /* Assets.xcassets in Resources */,
+				00000000000000000000001A /* mixkit-christmas-reveal-tones-2988.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
